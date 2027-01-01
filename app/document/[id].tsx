@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
-  Dimensions,
+  Pressable,
   ScrollView,
   StyleSheet,
   View,
+  useWindowDimensions,
 } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as Sharing from 'expo-sharing';
@@ -37,13 +39,13 @@ import { getVaultContext } from '@/services/vaultService';
 import { joinVaultPath } from '@/storage/fsAdapter';
 import { preprocessCapturedPhoto } from '@/storage/preprocess';
 import { DecryptImage } from '@/ui/components/DecryptImage';
+import { FullImageModal } from '@/ui/components/FullImageModal';
 import { PipelineStepper } from '@/ui/components/PipelineStepper';
 import { StatusBadge } from '@/ui/components/StatusBadge';
 import { colors, radius, spacing } from '@/ui/theme';
 
-const SCREEN_WIDTH = Dimensions.get('window').width;
-
 export default function DocumentDetailScreen() {
+  const { width: screenWidth } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
   const docId = Number(id);
   const router = useRouter();
@@ -53,6 +55,7 @@ export default function DocumentDetailScreen() {
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
   const [progress, setProgress] = useState<DocumentPipelineProgress | null>(null);
+  const [fullImageIndex, setFullImageIndex] = useState<number | null>(null);
 
   const [title, setTitle] = useState('');
   const [docType, setDocType] = useState<DocType | null>(null);
@@ -276,16 +279,30 @@ export default function DocumentDetailScreen() {
         showsHorizontalScrollIndicator={false}
         style={styles.pager}
       >
-        {doc.photos.map((p) => (
-          <View key={p.uuid} style={styles.pageWrap}>
-            <DecryptImage
-              vaultKey={p.vault_key}
-              docUuid={doc.uuid}
-              photoUuid={p.uuid}
-              mimeType={p.mime_type}
-              style={styles.pageImg}
-              resizeMode="contain"
-            />
+        {doc.photos.map((p, index) => (
+          <View key={p.uuid} style={[styles.pageWrap, { width: screenWidth }]}>
+            <Pressable
+              onPress={() => setFullImageIndex(index)}
+              accessibilityRole="button"
+              accessibilityLabel={`View page ${p.page_order + 1} full screen`}
+              style={[styles.pagePressable, { width: screenWidth }]}
+            >
+              <DecryptImage
+                vaultKey={p.vault_key}
+                docUuid={doc.uuid}
+                photoUuid={p.uuid}
+                mimeType={p.mime_type}
+                style={[styles.pageImg, { width: screenWidth }]}
+                resizeMode="contain"
+              />
+              <View style={styles.expandBadge}>
+                <MaterialCommunityIcons
+                  name="fullscreen"
+                  size={18}
+                  color={colors.text}
+                />
+              </View>
+            </Pressable>
             <Text variant="labelSmall" style={styles.pageLabel}>
               Page {p.page_order + 1} of {doc.photos.length} ({p.role})
               {p.missing_media ? ' — FILE MISSING' : ''}
@@ -500,6 +517,14 @@ export default function DocumentDetailScreen() {
         Model: {doc.extraction_model_id ?? 'none'} • Embed:{' '}
         {doc.embedding_model_id ?? 'none'}
       </Text>
+
+      <FullImageModal
+        visible={fullImageIndex !== null}
+        docUuid={doc.uuid}
+        photos={doc.photos}
+        initialIndex={fullImageIndex ?? 0}
+        onClose={() => setFullImageIndex(null)}
+      />
     </ScrollView>
   );
 }
@@ -526,9 +551,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.bg,
   },
-  pager: { backgroundColor: '#000', height: 280 },
-  pageWrap: { width: SCREEN_WIDTH, alignItems: 'center', justifyContent: 'center' },
-  pageImg: { width: SCREEN_WIDTH, height: 252 },
+  pager: { backgroundColor: '#000', height: 340 },
+  pageWrap: { alignItems: 'center', justifyContent: 'center' },
+  pagePressable: { position: 'relative', alignItems: 'center', justifyContent: 'center' },
+  pageImg: { height: 312 },
+  expandBadge: {
+    position: 'absolute',
+    right: spacing.sm,
+    bottom: spacing.sm,
+    backgroundColor: 'rgba(14, 19, 27, 0.72)',
+    borderRadius: radius.full,
+    padding: 6,
+  },
   pageLabel: { color: colors.textSecondary, paddingVertical: 4 },
   toolbar: {
     flexDirection: 'row',
