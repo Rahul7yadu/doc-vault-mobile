@@ -1,0 +1,97 @@
+{
+  "expo": {
+    "name": "Doc Vault",
+    "slug": "doc-vault",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "docvault",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.docvault.mobile",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Doc Vault uses the camera to capture documents into your encrypted local vault.",
+        "NSPhotoLibraryUsageDescription": "Doc Vault imports selected photos into your encrypted local vault.",
+        "NSFaceIDUsageDescription": "Use Face ID to unlock your encrypted Doc Vault.",
+        "UIBackgroundModes": [
+          "processing"
+        ],
+        "BGTaskSchedulerPermittedIdentifiers": [
+          "app.docvault.mobile.extraction-drain"
+        ]
+      }
+    },
+    "android": {
+      "package": "app.docvault.mobile",
+      "allowBackup": false,
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-sqlite",
+        {
+          "enableFTS": true,
+          "useSQLCipher": true,
+          "withSQLiteVecExtension": true
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Doc Vault uses the camera to capture documents into your encrypted local vault."
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Allow Doc Vault to protect your encryption keys with Face ID."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Doc Vault to unlock your encrypted vault with Face ID."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Doc Vault to import selected photos into your encrypted vault."
+        }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsImageWithMaxCount": 10,
+            "NSExtensionActivationSupportsFileWithMaxCount": 10
+          },
+          "androidIntentFilters": [
+            "image/*"
+          ],
+          "androidMultiIntentFilters": [
+            "image/*"
+          ]
+        }
+      ],
+      "expo-background-task",
+      "./plugins/withVaultPrivacy.js"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
