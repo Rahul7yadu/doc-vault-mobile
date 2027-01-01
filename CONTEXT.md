@@ -23,3 +23,7 @@ _Avoid_: Upload, scan (unless referring to optical processing)
 **Import**:
 Bringing an existing photo into the vault manually from the phone gallery or another app's share sheet.
 _Avoid_: Sync, auto-scan
+
+**Group**:
+An automatically formed, non-overlapping set of semantically similar documents in the vault.
+_Avoid_: Folder, album, gallery, cluster (in UI copy)

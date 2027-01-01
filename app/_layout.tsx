@@ -155,6 +155,10 @@ function RootShell() {
           name="document/[id]"
           options={{ title: 'Document' }}
         />
+        <Stack.Screen
+          name="group/[id]"
+          options={{ title: 'Group' }}
+        />
       </Stack>
       {showShield ? (
         <LockOverlay isLocked={isLocked} onUnlock={() => void promptBiometric()} />

@@ -5,6 +5,7 @@ import { File } from 'expo-file-system';
 import { bytesToBase64, generateUuidV4 } from '../crypto/bytes.ts';
 import { loadOrCreateVaultKeyRing, type VaultKeyRing } from '../crypto/keys.ts';
 import { ExpoSqlAdapter } from '../db/expoSqlAdapter.ts';
+import { DocumentGroupingEngine } from '../db/groups.ts';
 import { VaultRepository } from '../db/repository.ts';
 import { HybridSearchEngine } from '../db/search.ts';
 import type { SqlDatabase } from '../db/sqlAdapter.ts';
@@ -50,6 +51,7 @@ export interface VaultContext {
   readonly mediaVault: MediaVault;
   readonly repo: VaultRepository;
   readonly search: HybridSearchEngine;
+  readonly groups: DocumentGroupingEngine;
   readonly pipeline: ExtractionPipeline;
   settings: VaultSettings;
   apiKeys: Record<ApiKeySlot, string>;
@@ -196,6 +198,7 @@ export async function getVaultContext(): Promise<VaultContext> {
 
     const repo = new VaultRepository(db);
     const search = new HybridSearchEngine(db);
+    const groups = new DocumentGroupingEngine(db);
 
     let settings = await loadVaultSettings();
     let apiKeys: Record<ApiKeySlot, string> = {
@@ -243,6 +246,7 @@ export async function getVaultContext(): Promise<VaultContext> {
       mediaVault,
       repo,
       search,
+      groups,
       pipeline,
       settings,
       apiKeys,
